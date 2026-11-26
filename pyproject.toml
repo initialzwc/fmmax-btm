@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fmmax-btm"
+version = "0.1.0"
+description = "AR waveguide simulation combining fmmax (JAX RCWA) and vectorized Beam Tracing Method (BTM)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fmmax>=1.5.0",
+    "jax>=0.4.20",
+    "jaxlib>=0.4.20",
+    "numpy>=1.24.0",
+    "scipy>=1.10.0",
+    "shapely>=2.0.0",
+    "matplotlib>=3.7.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
