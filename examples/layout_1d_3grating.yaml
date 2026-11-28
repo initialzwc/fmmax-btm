@@ -1,0 +1,123 @@
+units:
+  length: mm
+  grating: um
+
+waveguide:
+  thickness: 0.5
+  substrate:
+    n: 2.0
+  ambient:
+    n: 1.0
+  outline:
+    rect: [-6.0, -27.0, 36.0, 12.0]
+
+source:
+  # Full-color RGB single-plate waveguide (all 3 wavelengths strictly inside TIR annulus 1.0 < |k| < 2.0)
+  wavelengths_um: [0.460, 0.532, 0.630]
+  fov_deg:
+    x: [-10.0, 10.0]
+    y: [-7.5, 7.5]
+    n: [5, 5]
+  polarization: unpolarized
+  input_pupil:
+    circle:
+      center: [0.0, 0.0]
+      radius: 2.0
+
+couplers:
+  # Same-side (+z) incidence & exit, all 3 regions on top face, grating n=1.9, substrate n=2.0.
+  # Fixed Eyebox=(22,0) & IC=(0,0); k-space (-45 deg, +45 deg) gives 0 overlap across full RGB!
+  - name: IC
+    role: IC
+    face: top
+    shape:
+      circle:
+        center: [0.0, 0.0]
+        radius: 2.0
+    period_um: 0.365
+    orientation_deg: -45.0
+    profile:
+      type: slanted
+      ridge:
+        n: 1.9
+      depth_um: 0.250
+      duty: 0.50
+      slant_deg: -30.0
+      residual_um: 0.020
+    orders:
+      R: [0, 1]
+      T: [0, 1]
+
+  - name: EPE
+    role: EPE
+    face: top
+    shape:
+      # Exact RGB-union IC-fanout ∩ OC-back-fanout overlap (0 overlap with IC/OC, 100% RGB coverage)
+      polygon:
+        - [17.48, -23.18]
+        - [15.91, -22.95]
+        - [12.60, -21.34]
+        - [4.23, -9.48]
+        - [0.62, -3.36]
+        - [3.92, -0.99]
+        - [7.83, -3.16]
+        - [19.47, -11.50]
+        - [21.05, -17.15]
+        - [21.03, -19.39]
+        - [18.68, -22.73]
+    period_um: 0.258094
+    orientation_deg: 90.0
+    profile:
+      type: binary
+      ridge:
+        n: 1.9
+      depth_um: 0.080
+      duty: 0.50
+    gradient:
+      depth_um:
+        type: linear
+        axis_deg: -45.0
+        from: [4.0, 0.040]
+        to: [30.0, 0.120]
+    tiling:
+      cell_mm: 0.5
+      quantize:
+        depth_um: 0.005
+    orders:
+      R: [0, 1]
+      T: [0]
+
+  - name: OC
+    role: OC
+    face: top
+    shape:
+      # Full-FOV human-eye pupil-cone projection onto substrate (18.35 x 12.74 mm, no edge FOV discarded)
+      rect: [12.83, -6.37, 31.17, 6.37]
+    period_um: 0.365
+    orientation_deg: -135.0
+    profile:
+      type: binary
+      ridge:
+        n: 1.9
+      depth_um: 0.080
+      duty: 0.45
+    gradient:
+      depth_um:
+        type: linear
+        axis_deg: 45.0
+        from: [10.0, 0.040]
+        to: [30.0, 0.140]
+    tiling:
+      cell_mm: 0.5
+      quantize:
+        depth_um: 0.005
+    orders:
+      R: [0]
+      T: [1]
+
+eyebox:
+  center: [22.0, 0.0]
+  size: [12.0, 8.0]
+  eye_relief: 18.0
+  pupil_diameter: 4.0
+  sampling: [13, 9]

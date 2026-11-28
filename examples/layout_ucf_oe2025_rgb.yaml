@@ -1,0 +1,130 @@
+units:
+  length: mm
+  grating: um
+
+waveguide:
+  # Open-source 1D SRG RGB waveguide architecture based on:
+  # Y. Zhang et al. (Prof. Shin-Tson Wu group, UCF CREOL), Optics Express 33(26), 54305 (2025)
+  # & Optics Express 33(16), 34568 (2025); GitHub: yefuzhang/GPU_ray_tracing_for_waveguide_based_AR_display
+  thickness: 0.7
+  substrate:
+    n: 1.9
+  ambient:
+    n: 1.0
+  outline:
+    rect: [-5.0, -25.0, 41.0, 11.0]
+
+source:
+  # Full-color RGB single-plate waveguide (strictly inside TIR annulus 1.0 < |k| < 1.9)
+  wavelengths_um: [0.465, 0.532, 0.630]
+  fov_deg:
+    x: [-9.0, 9.0]
+    y: [-6.75, 6.75]
+    n: [5, 5]
+  polarization: unpolarized
+  input_pupil:
+    circle:
+      center: [0.0, 0.0]
+      radius: 2.0
+
+couplers:
+  # Same-side (+z) incidence & exit, all 3 regions on top face.
+  # 76 deg EPE turning (-38 deg -> +38 deg) avoids the 90 deg TE dipole null.
+  # IC=(0,0), Eyebox=(28,0) 12x8 mm @ ER=20 mm (shifted +28, -15 from UCF repo coordinates).
+  - name: IC
+    role: IC
+    face: top
+    shape:
+      circle:
+        center: [0.0, 0.0]
+        radius: 2.0
+    period_um: 0.388
+    orientation_deg: -38.0
+    profile:
+      type: slanted
+      ridge:
+        n: 1.9
+      depth_um: 0.320
+      duty: 0.50
+      slant_deg: -40.0
+      residual_um: 0.020
+    orders:
+      R: [0, 1]
+      T: [0, 1]
+
+  - name: EPE
+    role: EPE
+    face: top
+    shape:
+      # Exact RGB-union IC-fanout ∩ OC-back-fanout overlap (0 overlap with IC/OC, 100% RGB coverage)
+      polygon:
+        - [21.35, -21.05]
+        - [19.26, -20.77]
+        - [17.11, -20.12]
+        - [14.96, -19.13]
+        - [5.62, -9.03]
+        - [1.85, -3.97]
+        - [5.62, -1.83]
+        - [11.39, -4.14]
+        - [24.30, -11.44]
+        - [24.82, -12.73]
+        - [25.31, -14.23]
+        - [25.79, -16.01]
+        - [25.70, -17.71]
+        - [22.98, -20.65]
+    period_um: 0.315109
+    orientation_deg: 90.0
+    profile:
+      type: binary
+      ridge:
+        n: 1.9
+      depth_um: 0.022
+      duty: 0.50
+    gradient:
+      depth_um:
+        type: linear
+        axis_deg: -38.0
+        from: [4.0, 0.014]
+        to: [31.0, 0.030]
+    tiling:
+      cell_mm: 0.5
+      quantize:
+        depth_um: 0.004
+    orders:
+      R: [0, 1]
+      T: [0]
+
+  - name: OC
+    role: OC
+    face: top
+    shape:
+      # Full-FOV pupil-cone projection onto substrate (18.34 x 12.74 mm, ER=20 mm, Eyebox 12x8 mm)
+      rect: [18.83, -6.37, 37.17, 6.37]
+    period_um: 0.388
+    orientation_deg: -142.0
+    profile:
+      type: binary
+      ridge:
+        n: 1.9
+      depth_um: 0.034
+      duty: 0.45
+    gradient:
+      depth_um:
+        type: linear
+        axis_deg: 38.0
+        from: [11.0, 0.018]
+        to: [33.0, 0.050]
+    tiling:
+      cell_mm: 0.5
+      quantize:
+        depth_um: 0.008
+    orders:
+      R: [0]
+      T: [1]
+
+eyebox:
+  center: [28.0, 0.0]
+  size: [12.0, 8.0]
+  eye_relief: 20.0
+  pupil_diameter: 3.5
+  sampling: [13, 9]
