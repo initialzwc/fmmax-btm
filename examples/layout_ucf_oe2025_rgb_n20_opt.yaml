@@ -1,0 +1,133 @@
+units:
+  length: mm
+  grating: um
+
+waveguide:
+  # Optimized single-plate RGB 1D SRG waveguide:
+  # Substrate n_sub = 2.0 glass, grating ridge n = 1.9, optimized period & high-duty slanted IC/EPE/OC
+  # Raises Red FoV angular uniformity (p10/p90) from 0.060 -> ~0.48+ while improving white Δu'v' & U_EB.
+  thickness: 0.7
+  substrate:
+    n: 2.0
+  ambient:
+    n: 1.0
+  outline:
+    rect: [-5.0, -25.0, 41.0, 11.0]
+
+source:
+  wavelengths_um: [0.465, 0.532, 0.630]
+  fov_deg:
+    x: [-9.0, 9.0]
+    y: [-6.75, 6.75]
+    n: [5, 5]
+  polarization: unpolarized
+  input_pupil:
+    circle:
+      center: [0.0, 0.0]
+      radius: 2.0
+
+couplers:
+  # All 3 couplers on top face (+z incidence & exit), grating material n = 1.9.
+  # High-fill-factor (duty=0.88) raises grating n_eff -> 1.81 so Red (+9 deg, |k|=1.75) propagates
+  # inside the grating instead of decaying evanescently, reversing IC Red +9/-9 slope to pre-compensate
+  # EPE/OC grazing & bounce-step roll-off.
+  - name: IC
+    role: IC
+    face: top
+    shape:
+      circle:
+        center: [0.0, 0.0]
+        radius: 2.0
+    period_um: 0.388240
+    orientation_deg: -38.0
+    profile:
+      type: slanted
+      ridge:
+        n: 1.9
+      depth_um: 0.360
+      duty: 0.88
+      slant_deg: -36.0
+      residual_um: 0.100
+      n_slices: 10
+    orders:
+      R: [0, 1]
+      T: [0, 1]
+
+  - name: EPE
+    role: EPE
+    face: top
+    shape:
+      polygon:
+        - [21.35, -21.05]
+        - [19.26, -20.77]
+        - [17.11, -20.12]
+        - [14.96, -19.13]
+        - [5.62, -9.03]
+        - [1.85, -3.97]
+        - [5.62, -1.83]
+        - [11.39, -4.14]
+        - [24.30, -11.44]
+        - [24.82, -12.73]
+        - [25.31, -14.23]
+        - [25.79, -16.01]
+        - [25.70, -17.71]
+        - [22.98, -20.65]
+    period_um: 0.315303
+    orientation_deg: 90.0
+    profile:
+      type: slanted
+      ridge:
+        n: 1.9
+      depth_um: 0.090
+      duty: 0.86
+      slant_deg: 19.6
+      n_slices: 8
+    gradient:
+      depth_um:
+        type: linear
+        axis_deg: -38.0
+        from: [4.0, 0.064]
+        to: [31.0, 0.123]
+    tiling:
+      cell_mm: 0.5
+      quantize:
+        depth_um: 0.015
+    orders:
+      R: [0, 1]
+      T: [0]
+
+  - name: OC
+    role: OC
+    face: top
+    shape:
+      rect: [18.83, -6.37, 37.17, 6.37]
+    period_um: 0.388240
+    orientation_deg: -142.0
+    profile:
+      type: slanted
+      ridge:
+        n: 1.9
+      depth_um: 0.031
+      duty: 0.55
+      slant_deg: 7.7
+      n_slices: 8
+    gradient:
+      depth_um:
+        type: linear
+        axis_deg: 38.0
+        from: [11.0, 0.017]
+        to: [33.0, 0.045]
+    tiling:
+      cell_mm: 0.5
+      quantize:
+        depth_um: 0.007
+    orders:
+      R: [0]
+      T: [1]
+
+eyebox:
+  center: [28.0, 0.0]
+  size: [12.0, 8.0]
+  eye_relief: 20.0
+  pupil_diameter: 3.5
+  sampling: [13, 9]
