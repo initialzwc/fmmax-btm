@@ -161,13 +161,13 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
           <span class="flex justify-between text-[#3b82f6] font-medium">
             <span>k 方向 φ₁</span><span id="valPhi1" class="font-mono tabular-nums"></span>
           </span>
-          <input id="phi1" type="range" min="-75" max="-15" step="1" class="accent-[#3b82f6] w-full" />
+          <input id="phi1" type="range" min="-175" max="175" step="0.5" class="accent-[#3b82f6] w-full" />
         </label>
         <label class="flex flex-col gap-1">
           <span class="flex justify-between text-[#22c55e] font-medium">
             <span>k 方向 φ₂</span><span id="valPhi2" class="font-mono tabular-nums"></span>
           </span>
-          <input id="phi2" type="range" min="15" max="75" step="1" class="accent-[#22c55e] w-full" />
+          <input id="phi2" type="range" min="-175" max="175" step="0.5" class="accent-[#22c55e] w-full" />
         </label>
         <label class="flex flex-col gap-1">
           <span class="flex justify-between text-[var(--muted-foreground)]">
@@ -408,18 +408,20 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
       return [WG.nAmb * tx / nrm, WG.nAmb * ty / nrm, WG.nAmb / nrm];
     }
 
-    // Closed RGB 3-grating k-space at a specific wavelength
-    function kSpaceAtWl(wl, phi1Deg, phi2Deg, periodIC) {
-      const kMag = wl / periodIC;
-      const kIC = [kMag * Math.cos(phi1Deg * Math.PI / 180), kMag * Math.sin(phi1Deg * Math.PI / 180)];
-      const k2 = [kMag * Math.cos(phi2Deg * Math.PI / 180), kMag * Math.sin(phi2Deg * Math.PI / 180)];
+    // Closed RGB 3-grating k-space at a specific wavelength (supports asymmetric periodOC != periodIC)
+    function kSpaceAtWl(wl, phi1Deg, phi2Deg, periodIC, periodOC = null) {
+      const pOC = periodOC || (periodIC * (CONFIG.kspace.periodOC / CONFIG.kspace.periodIC));
+      const k1Mag = wl / periodIC;
+      const k2Mag = wl / pOC;
+      const kIC = [k1Mag * Math.cos(phi1Deg * Math.PI / 180), k1Mag * Math.sin(phi1Deg * Math.PI / 180)];
+      const k2 = [k2Mag * Math.cos(phi2Deg * Math.PI / 180), k2Mag * Math.sin(phi2Deg * Math.PI / 180)];
       const kEPE = [k2[0] - kIC[0], k2[1] - kIC[1]];
       const kOC = [-k2[0], -k2[1]];
       const epeMag = Math.hypot(kEPE[0], kEPE[1]);
       const periodEPE = epeMag > 1e-6 ? wl / epeMag : 0;
       const angleEPE = Math.atan2(kEPE[1], kEPE[0]) * 180 / Math.PI;
       const angleOC = Math.atan2(kOC[1], kOC[0]) * 180 / Math.PI;
-      return { wl, kIC, kEPE, kOC, periodIC, periodEPE, periodOC: periodIC, angleIC: phi1Deg, angleEPE, angleOC };
+      return { wl, kIC, kEPE, kOC, periodIC, periodEPE, periodOC: pOC, angleIC: phi1Deg, angleEPE, angleOC };
     }
 
     // ---------- Full-FOV Pupil-Cone OC + RGB-Union EPE Synthesis ----------
@@ -908,9 +910,9 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     function syncInputs() {
       document.getElementById('phi1').value = state.phi1;
-      document.getElementById('valPhi1').textContent = `${state.phi1.toFixed(0)}°`;
+      document.getElementById('valPhi1').textContent = `${state.phi1 >= 0 ? '+' : ''}${state.phi1.toFixed(1)}°`;
       document.getElementById('phi2').value = state.phi2;
-      document.getElementById('valPhi2').textContent = `+${state.phi2.toFixed(0)}°`;
+      document.getElementById('valPhi2').textContent = `${state.phi2 >= 0 ? '+' : ''}${state.phi2.toFixed(1)}°`;
       document.getElementById('periodIC').value = state.periodIC;
       document.getElementById('valPeriod').textContent = `${state.periodIC.toFixed(3)}μm`;
       document.getElementById('ebW').value = state.eyebox.w;

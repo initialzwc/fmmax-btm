@@ -1,0 +1,127 @@
+units:
+  length: mm
+  grating: um
+
+waveguide:
+  # Asymmetric 3-pitch optimized single-plate RGB 1D SRG waveguide (n_sub=2.0, n_grating=1.9).
+  # Closed RGB k-triangle:
+  #   IC  : Λ=0.387528 um @ -33.73 deg
+  #   EPE : Λ=0.331052 um @ 92.21 deg (turning angle 71.73 deg)
+  #   OC  : Λ=0.388265 um @ -142.00 deg
+  thickness: 0.7
+  substrate:
+    n: 2.0
+  ambient:
+    n: 1.0
+  outline:
+    rect: [-5.0, -25.0, 41.0, 11.0]
+
+source:
+  wavelengths_um: [0.465, 0.532, 0.630]
+  fov_deg:
+    x: [-9.0, 9.0]
+    y: [-6.75, 6.75]
+    n: [5, 5]
+  polarization: unpolarized
+  input_pupil:
+    circle:
+      center: [0.0, 0.0]
+      radius: 2.0
+
+couplers:
+  - name: IC
+    role: IC
+    face: top
+    shape:
+      circle:
+        center: [0.0, 0.0]
+        radius: 2.0
+    period_um: 0.387528
+    orientation_deg: -33.7269
+    profile:
+      type: slanted
+      ridge:
+        n: 1.9
+      depth_um: 0.3634
+      duty: 0.8849
+      slant_deg: -31.88
+      residual_um: 0.0620
+      n_slices: 10
+    orders:
+      R: [0, 1]
+      T: [0, 1]
+
+  - name: EPE
+    role: EPE
+    face: top
+    shape:
+      polygon:
+        - [20.98, -19.16]
+        - [16.42, -17.98]
+        - [6.25, -8.54]
+        - [2.08, -3.83]
+        - [5.97, -1.63]
+        - [12.13, -3.57]
+        - [25.95, -10.16]
+        - [27.10, -12.62]
+        - [27.61, -15.64]
+        - [24.86, -18.62]
+    period_um: 0.331052
+    orientation_deg: 92.2116
+    profile:
+      type: slanted
+      ridge:
+        n: 1.9
+      depth_um: 0.0808
+      duty: 0.8624
+      slant_deg: 20.44
+      n_slices: 8
+    gradient:
+      depth_um:
+        type: linear
+        axis_deg: -33.73
+        from: [3.86, 0.0418]
+        to: [31.65, 0.1199]
+    tiling:
+      cell_mm: 0.5
+      quantize:
+        depth_um: 0.0195
+    orders:
+      R: [0, 1]
+      T: [0]
+
+  - name: OC
+    role: OC
+    face: top
+    shape:
+      rect: [18.83, -6.37, 37.17, 6.37]
+    period_um: 0.388265
+    orientation_deg: -142.0004
+    profile:
+      type: slanted
+      ridge:
+        n: 1.9
+      depth_um: 0.0361
+      duty: 0.4954
+      slant_deg: 11.75
+      n_slices: 8
+    gradient:
+      depth_um:
+        type: linear
+        axis_deg: 38.00
+        from: [10.92, 0.0200]
+        to: [33.21, 0.0522]
+    tiling:
+      cell_mm: 0.5
+      quantize:
+        depth_um: 0.0080
+    orders:
+      R: [0]
+      T: [1]
+
+eyebox:
+  center: [28.0, 0.0]
+  size: [12.0, 8.0]
+  eye_relief: 20.0
+  pupil_diameter: 3.5
+  sampling: [13, 9]

@@ -1,0 +1,127 @@
+units:
+  length: mm
+  grating: um
+
+waveguide:
+  # L-shaped AR glasses single-plate RGB 1D SRG waveguide (n_sub=2.0, n_grating=1.9):
+  #   IC  at top-left (0.00, 16.21) mm -> horizontal k1 (-5.77 deg)
+  #   EPE at top-right (above OC, 0 overlap)       -> vertical k2 (-75.11 deg), turn=69.34 deg
+  #   OC  below EPE centered at Eyebox (22.0, 0.0) mm
+  # Closed RGB k-triangle: Λ_IC=0.3893 um, Λ_EPE=0.3473 um, Λ_OC=0.4014 um
+  thickness: 0.7
+  substrate:
+    n: 2.0
+  ambient:
+    n: 1.0
+  outline:
+    rect: [-4.0, -10.0, 34.2, 21.2]
+
+source:
+  wavelengths_um: [0.465, 0.532, 0.630]
+  fov_deg:
+    x: [-9.0, 9.0]
+    y: [-6.75, 6.75]
+    n: [5, 5]
+  polarization: unpolarized
+  input_pupil:
+    circle:
+      center: [0.00, 16.21]
+      radius: 2.0
+
+couplers:
+  - name: IC
+    role: IC
+    face: top
+    shape:
+      circle:
+        center: [0.00, 16.21]
+        radius: 2.0
+    period_um: 0.389334
+    orientation_deg: -5.7678
+    profile:
+      type: slanted
+      ridge:
+        n: 1.9
+      depth_um: 0.3815
+      duty: 0.8749
+      slant_deg: -31.14
+      residual_um: 0.1078
+      n_slices: 10
+    orders:
+      R: [0, 1]
+      T: [0, 1]
+
+  - name: EPE
+    role: EPE
+    face: top
+    shape:
+      polygon:
+        - [30.89, 7.09]
+        - [17.82, 10.08]
+        - [7.52, 12.85]
+        - [4.17, 14.19]
+        - [2.36, 18.20]
+        - [8.71, 18.19]
+        - [23.09, 18.16]
+        - [28.83, 18.10]
+        - [29.81, 14.75]
+        - [30.41, 11.31]
+    period_um: 0.347331
+    orientation_deg: -131.7044
+    profile:
+      type: slanted
+      ridge:
+        n: 1.9
+      depth_um: 0.0716
+      duty: 0.8608
+      slant_deg: 26.76
+      n_slices: 8
+    gradient:
+      depth_um:
+        type: linear
+        axis_deg: -5.77
+        from: [0.52, 0.0430]
+        to: [30.03, 0.1001]
+    tiling:
+      cell_mm: 0.5
+      quantize:
+        depth_um: 0.0143
+    orders:
+      R: [0, 1]
+      T: [0]
+
+  - name: OC
+    role: OC
+    face: top
+    shape:
+      rect: [12.83, -6.37, 31.17, 6.37]
+    period_um: 0.401405
+    orientation_deg: 104.8875
+    profile:
+      type: slanted
+      ridge:
+        n: 1.9
+      depth_um: 0.0337
+      duty: 0.4665
+      slant_deg: 23.96
+      n_slices: 8
+    gradient:
+      depth_um:
+        type: linear
+        axis_deg: -75.11
+        from: [-2.86, 0.0240]
+        to: [14.16, 0.0434]
+    tiling:
+      cell_mm: 0.5
+      quantize:
+        depth_um: 0.0049
+    orders:
+      R: [0]
+      T: [1]
+
+eyebox:
+  center: [22.0, 0.0]
+  size: [12.0, 8.0]
+  eye_relief: 20.0
+  pupil_diameter: 3.5
+  sampling: [13, 9]
